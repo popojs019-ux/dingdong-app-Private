@@ -1,0 +1,47 @@
+package com.dingdong.alert
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class TossParserTest {
+    private val body = "분당마수걸이 → 내 토스뱅크 통장"
+
+    @Test
+    fun 확인된_샘플을_해석한다() {
+        val d = TossParser.parse("20,000원 입금", body)
+        assertNotNull(d)
+        assertEquals(20000L, d!!.amount)
+        assertEquals("분당마수걸이", d.sender)
+    }
+
+    @Test
+    fun 큰_금액과_공백이_있는_이름() {
+        val d = TossParser.parse("1,234,567원 입금", "홍 길동 → 내 토스뱅크 통장")
+        assertEquals(1234567L, d!!.amount)
+        assertEquals("홍 길동", d.sender)
+    }
+
+    @Test
+    fun 특수_공백도_처리한다() {
+        val d = TossParser.parse("5,000원 입금", "별빛팬 → 내 토스뱅크 통장")
+        assertEquals(5000L, d!!.amount)
+        assertEquals("별빛팬", d.sender)
+    }
+
+    @Test
+    fun 출금과_다른_알림은_무시한다() {
+        assertNull(TossParser.parse("20,000원 출금", body))
+        assertNull(TossParser.parse("토스뱅크", "20,000원 입금"))
+        assertNull(TossParser.parse("20,000원 입금", "내 토스뱅크 통장 → 국민은행"))
+        assertNull(TossParser.parse("0원 입금", body))
+        assertNull(TossParser.parse(null, null))
+    }
+
+    @Test
+    fun 긴_이름은_20자로_자른다() {
+        val d = TossParser.parse("1,000원 입금", "가".repeat(30) + " → 내 토스뱅크 통장")
+        assertEquals(20, d!!.sender.length)
+    }
+}
