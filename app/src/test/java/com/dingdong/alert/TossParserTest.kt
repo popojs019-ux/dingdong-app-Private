@@ -68,4 +68,14 @@ class TossParserTest {
         val two = TossParser.parse("입금 30,000원", "박상현 → 개인사업자통장(1692)\n잔액 66,114원")
         assertEquals("박상현", two!!.sender)
     }
+
+    @Test
+    fun 케이뱅크_입금을_해석한다() {
+        val d = TossParser.parse("입금 1원", "여은경 | MY입출금통장(6573)")
+        assertEquals(1L, d!!.amount)
+        assertEquals("여은경", d.sender)
+        val big = TossParser.parse("입금 12,000원", "홍 길동 | MY입출금통장(6573) 잔액 5,000원")
+        assertEquals(12000L, big!!.amount)
+        assertEquals("홍 길동", big.sender)
+    }
 }
