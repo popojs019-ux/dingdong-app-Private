@@ -42,9 +42,15 @@ object TossParser {
         if (t != null && b != null) return make(t.groupValues[1], b.groupValues[1])
 
         // 카카오뱅크
+        // 본문 뒤에 '잔액 66,114원' 같은 줄이 붙거나 줄바꿈이 있어도 되도록 줄마다 살펴본다
         val kt = KAKAO_TITLE.matchEntire(nt)
-        val kb = KAKAO_BODY.matchEntire(nb)
-        if (kt != null && kb != null) return make(kt.groupValues[1], kb.groupValues[1])
+        if (kt != null) {
+            for (line in nb.lines()) {
+                val kb = KAKAO_BODY.matchEntire(line.trim()) ?: continue
+                val d = make(kt.groupValues[1], kb.groupValues[1])
+                if (d != null) return d
+            }
+        }
 
         return null
     }
