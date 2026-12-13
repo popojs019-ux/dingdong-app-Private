@@ -23,7 +23,8 @@ class DepositListener : NotificationListenerService() {
         val prefs = Prefs(this)
 
         val filter = prefs.packageFilter
-        if (filter.isNotEmpty() && sbn.packageName != filter) return
+        // 쉼표로 여러 앱을 적을 수 있다 (예: 토스, 카카오뱅크). 비어 있으면 모든 앱.
+        if (filter.isNotEmpty() && filter.split(',').map { it.trim() }.none { it == sbn.packageName }) return
 
         val n = sbn.notification ?: return
         val extras = n.extras ?: return

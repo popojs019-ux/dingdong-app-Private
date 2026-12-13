@@ -79,7 +79,7 @@
             android:id="@+id/etPkg"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:hint="비우면 알림 내용으로만 판별"
+            android:hint="비우면 알림 내용으로만 판별 (여러 앱은 쉼표로)"
             android:importantForAutofill="no"
             android:inputType="text" />
 

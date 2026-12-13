@@ -44,4 +44,19 @@ class TossParserTest {
         val d = TossParser.parse("1,000원 입금", "가".repeat(30) + " → 내 토스뱅크 통장")
         assertEquals(20, d!!.sender.length)
     }
+
+    @Test
+    fun 카카오뱅크_입금을_해석한다() {
+        val d = TossParser.parse("입금 80,000원", "박상현 → 입출금통장(9997)")
+        assertNotNull(d)
+        assertEquals(80000L, d!!.amount)
+        assertEquals("박상현", d.sender)
+    }
+
+    @Test
+    fun 카카오뱅크_출금과_다른_알림은_무시한다() {
+        assertNull(TossParser.parse("출금 80,000원", "입출금통장(9997) → 박상현"))
+        assertNull(TossParser.parse("입금 80,000원", "박상현"))
+        assertNull(TossParser.parse("입금 0원", "박상현 → 입출금통장(9997)"))
+    }
 }
